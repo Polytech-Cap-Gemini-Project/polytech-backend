@@ -1,6 +1,6 @@
 package com.polytech.polytech.dto;
 
-import com.polytech.polytech.entity.Terrain;
+import jakarta.persistence.*;
 
 import java.util.List;
 
@@ -9,6 +9,5 @@ public record UtilisateurDTO(
         String nom,
         String prenom,
         String email,
-        List<TerrainDTO> terrainList
+        List<ReservationDTO> reservations
 ) {}
-

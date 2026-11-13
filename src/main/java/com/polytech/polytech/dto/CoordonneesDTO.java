@@ -1,4 +1,7 @@
 package com.polytech.polytech.dto;
 
-public class CoordonneesDTO {
-}
+public record CoordonneesDTO (
+    Long id,
+    String geolocalisation
+) {}
+
