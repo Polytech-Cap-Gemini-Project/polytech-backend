@@ -38,4 +38,19 @@ public class UtilisateurService {
         utilisateur.setId(null);
         return utilisateurRepository.save(utilisateur);
     }
+
+    public Utilisateur update(Long id, Utilisateur details) {
+        Utilisateur existing = getById(id);
+        existing.setNom(details.getNom());
+        existing.setPrenom(details.getPrenom());
+        existing.setEmail(details.getEmail());
+        return utilisateurRepository.save(existing);
+    }
+
+    public void delete(Long id) {
+        if (!utilisateurRepository.existsById(id)) {
+            throw new NotFoundException("Utilisateur introuvable avec l'id : " + id);
+        }
+        utilisateurRepository.deleteById(id);
+    }
 }
