@@ -1,12 +1,11 @@
 package com.polytech.polytech.service;
 
-import com.polytech.polytech.entity.Terrain;
 import com.polytech.polytech.entity.Utilisateur;
 import com.polytech.polytech.exception.BadRequestException;
 import com.polytech.polytech.exception.NotFoundException;
-import com.polytech.polytech.repository.TerrainRepository;
 import com.polytech.polytech.repository.UtilisateurRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
@@ -14,12 +13,9 @@ import java.util.List;
 public class UtilisateurService {
 
     private final UtilisateurRepository utilisateurRepository;
-    private final TerrainRepository terrainRepository;
 
-    public UtilisateurService(UtilisateurRepository utilisateurRepository,
-                              TerrainRepository terrainRepository) {
+    public UtilisateurService(UtilisateurRepository utilisateurRepository) {
         this.utilisateurRepository = utilisateurRepository;
-        this.terrainRepository = terrainRepository;
     }
 
     public List<Utilisateur> getAll() {
@@ -31,6 +27,7 @@ public class UtilisateurService {
                 .orElseThrow(() -> new NotFoundException("Utilisateur introuvable avec l'id : " + id));
     }
 
+    @Transactional
     public Utilisateur create(Utilisateur utilisateur) {
         if (utilisateurRepository.existsByEmail(utilisateur.getEmail())) {
             throw new BadRequestException("Cet email est déjà utilisé.");
@@ -39,47 +36,26 @@ public class UtilisateurService {
         return utilisateurRepository.save(utilisateur);
     }
 
+    @Transactional
     public Utilisateur update(Long id, Utilisateur details) {
         Utilisateur existing = getById(id);
+
+        if (!existing.getEmail().equals(details.getEmail())
+                && utilisateurRepository.existsByEmail(details.getEmail())) {
+            throw new BadRequestException("Cet email est déjà utilisé par un autre compte.");
+        }
+
         existing.setNom(details.getNom());
         existing.setPrenom(details.getPrenom());
         existing.setEmail(details.getEmail());
         return utilisateurRepository.save(existing);
     }
 
+    @Transactional
     public void delete(Long id) {
         if (!utilisateurRepository.existsById(id)) {
             throw new NotFoundException("Utilisateur introuvable avec l'id : " + id);
         }
         utilisateurRepository.deleteById(id);
-    }
-
-    public Utilisateur reserverTerrain(Long utilisateurId, Long terrainId) {
-        Utilisateur utilisateur = getById(utilisateurId);
-        Terrain terrain = terrainRepository.findById(terrainId)
-                .orElseThrow(() -> new NotFoundException("Terrain introuvable avec l'id : " + terrainId));
-
-        if (utilisateur.getTerrainList().contains(terrain)) {
-            throw new BadRequestException("L'utilisateur a déjà réservé ce terrain.");
-        }
-
-        if (terrain.getCapacite() != null && terrain.getUtilisateurList().size() >= terrain.getCapacite()) {
-            throw new BadRequestException("Ce terrain a atteint sa capacité maximale.");
-        }
-
-        utilisateur.getTerrainList().add(terrain);
-        return utilisateurRepository.save(utilisateur);
-    }
-
-    public Utilisateur annulerReservation(Long utilisateurId, Long terrainId) {
-        Utilisateur utilisateur = getById(utilisateurId);
-        Terrain terrain = terrainRepository.findById(terrainId)
-                .orElseThrow(() -> new NotFoundException("Terrain introuvable avec l'id : " + terrainId));
-
-        if (!utilisateur.getTerrainList().remove(terrain)) {
-            throw new BadRequestException("Aucune réservation trouvée pour ce terrain et cet utilisateur.");
-        }
-
-        return utilisateurRepository.save(utilisateur);
     }
 }

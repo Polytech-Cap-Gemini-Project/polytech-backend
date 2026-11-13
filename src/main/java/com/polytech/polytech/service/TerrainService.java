@@ -1,9 +1,11 @@
 package com.polytech.polytech.service;
 
 import com.polytech.polytech.entity.Terrain;
+import com.polytech.polytech.exception.BadRequestException;
 import com.polytech.polytech.exception.NotFoundException;
 import com.polytech.polytech.repository.TerrainRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
@@ -25,19 +27,37 @@ public class TerrainService {
                 .orElseThrow(() -> new NotFoundException("Terrain introuvable avec l'id : " + id));
     }
 
+    @Transactional
     public Terrain create(Terrain terrain) {
+        if (terrain.getCoordonnees() == null) {
+            throw new BadRequestException("Les coordonnées sont obligatoires pour créer un terrain.");
+        }
         terrain.setId(null);
+        terrain.getCoordonnees().setId(null);
         return terrainRepository.save(terrain);
     }
 
+    @Transactional
     public Terrain update(Long id, Terrain terrainDetails) {
         Terrain existing = getById(id);
         existing.setNom(terrainDetails.getNom());
         existing.setCapacite(terrainDetails.getCapacite());
-        existing.setCoordonnees(terrainDetails.getCoordonnees());
+
+        if (terrainDetails.getCoordonnees() != null) {
+            if (existing.getCoordonnees() != null) {
+                existing.getCoordonnees().setGeolocalisation(
+                        terrainDetails.getCoordonnees().getGeolocalisation()
+                );
+            } else {
+                terrainDetails.getCoordonnees().setId(null);
+                existing.setCoordonnees(terrainDetails.getCoordonnees());
+            }
+        }
+
         return terrainRepository.save(existing);
     }
 
+    @Transactional
     public void delete(Long id) {
         if (!terrainRepository.existsById(id)) {
             throw new NotFoundException("Terrain introuvable avec l'id : " + id);
