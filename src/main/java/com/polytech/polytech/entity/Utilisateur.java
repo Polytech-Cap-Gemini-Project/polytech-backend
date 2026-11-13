@@ -13,17 +13,15 @@ public class Utilisateur {
 
     private String nom;
     private String prenom;
+
+    @Column(unique = true, nullable = false)
     private String email;
 
-    @ManyToMany
-    @JoinTable(
-            name = "reserve",
-            joinColumns = @JoinColumn(name = "utilisateur_id"),
-            inverseJoinColumns = @JoinColumn(name = "terrain_id")
-    )
-    private List<Terrain> terrainList;
+    @OneToMany(mappedBy = "utilisateur", cascade = CascadeType.ALL)
+    private List<Reservation> reservations;
 
-    public Utilisateur() {}
+    public Utilisateur() {
+    }
 
     public Long getId() {
         return id;
@@ -57,11 +55,11 @@ public class Utilisateur {
         this.email = email;
     }
 
-    public List<Terrain> getTerrainList() {
-        return terrainList;
+    public List<Reservation> getReservations() {
+        return reservations;
     }
 
-    public void setTerrainList(List<Terrain> terrainList) {
-        this.terrainList = terrainList;
+    public void setReservations(List<Reservation> reservations) {
+        this.reservations = reservations;
     }
 }

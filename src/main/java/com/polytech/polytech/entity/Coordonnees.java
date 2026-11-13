@@ -12,9 +12,6 @@ public class Coordonnees {
 
     private String geolocalisation;
 
-    @OneToOne(mappedBy = "coordonnees")
-    private Terrain terrain;
-
     public Coordonnees() {}
 
     public Long getId() {
@@ -31,13 +28,5 @@ public class Coordonnees {
 
     public void setGeolocalisation(String geolocalisation) {
         this.geolocalisation = geolocalisation;
-    }
-
-    public Terrain getTerrain() {
-        return terrain;
-    }
-
-    public void setTerrain(Terrain terrain) {
-        this.terrain = terrain;
     }
 }

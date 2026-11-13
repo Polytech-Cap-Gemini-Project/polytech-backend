@@ -14,12 +14,12 @@ public class Terrain {
     private Long capacite;
     private String nom;
 
-    @OneToOne
-    @JoinColumn(name = "coordonnees_id")
+    @OneToOne(cascade = CascadeType.ALL)
+    @JoinColumn(name = "coordonnees_id", nullable = false)
     private Coordonnees coordonnees;
 
-    @ManyToMany(mappedBy = "terrainList")
-    private List<Utilisateur> utilisateurList;
+    @OneToMany(mappedBy = "terrain", cascade = CascadeType.ALL)
+    private List<Reservation> reservations;
 
     public Terrain() {}
 
@@ -55,11 +55,11 @@ public class Terrain {
         this.coordonnees = coordonnees;
     }
 
-    public List<Utilisateur> getUtilisateurList() {
-        return utilisateurList;
+    public List<Reservation> getReservations() {
+        return reservations;
     }
 
-    public void setUtilisateurList(List<Utilisateur> utilisateurList) {
-        this.utilisateurList = utilisateurList;
+    public void setReservations(List<Reservation> reservations) {
+        this.reservations = reservations;
     }
 }
