@@ -53,4 +53,33 @@ public class UtilisateurService {
         }
         utilisateurRepository.deleteById(id);
     }
+
+    public Utilisateur reserverTerrain(Long utilisateurId, Long terrainId) {
+        Utilisateur utilisateur = getById(utilisateurId);
+        Terrain terrain = terrainRepository.findById(terrainId)
+                .orElseThrow(() -> new NotFoundException("Terrain introuvable avec l'id : " + terrainId));
+
+        if (utilisateur.getTerrainList().contains(terrain)) {
+            throw new BadRequestException("L'utilisateur a déjà réservé ce terrain.");
+        }
+
+        if (terrain.getCapacite() != null && terrain.getUtilisateurList().size() >= terrain.getCapacite()) {
+            throw new BadRequestException("Ce terrain a atteint sa capacité maximale.");
+        }
+
+        utilisateur.getTerrainList().add(terrain);
+        return utilisateurRepository.save(utilisateur);
+    }
+
+    public Utilisateur annulerReservation(Long utilisateurId, Long terrainId) {
+        Utilisateur utilisateur = getById(utilisateurId);
+        Terrain terrain = terrainRepository.findById(terrainId)
+                .orElseThrow(() -> new NotFoundException("Terrain introuvable avec l'id : " + terrainId));
+
+        if (!utilisateur.getTerrainList().remove(terrain)) {
+            throw new BadRequestException("Aucune réservation trouvée pour ce terrain et cet utilisateur.");
+        }
+
+        return utilisateurRepository.save(utilisateur);
+    }
 }
