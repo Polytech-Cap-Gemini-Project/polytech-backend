@@ -23,6 +23,13 @@ public class Utilisateur {
     public Utilisateur() {
     }
 
+    public Utilisateur(Long id, String nom, String prenom, String email) {
+        this.id = id;
+        this.nom = nom;
+        this.prenom = prenom;
+        this.email = email;
+    }
+
     public Long getId() {
         return id;
     }
