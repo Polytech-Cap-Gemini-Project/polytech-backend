@@ -1,15 +1,27 @@
-package entity;
+package com.polytech.polytech.entity;
 
+import jakarta.persistence.*;
 import java.util.List;
 
+@Entity
+@Table(name = "terrain")
 public class Terrain {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
     private Long capacite;
     private String nom;
 
+    @OneToOne
+    @JoinColumn(name = "coordonnees_id")
     private Coordonnees coordonnees;
 
+    @ManyToMany(mappedBy = "terrainList")
     private List<Utilisateur> utilisateurList;
+
+    public Terrain() {}
 
     public Long getId() {
         return id;
