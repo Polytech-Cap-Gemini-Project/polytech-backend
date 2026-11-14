@@ -23,6 +23,13 @@ public class Terrain {
 
     public Terrain() {}
 
+    public Terrain(Long id, Long capacite, String nom, Coordonnees coordonnees) {
+        this.id = id;
+        this.capacite = capacite;
+        this.nom = nom;
+        this.coordonnees = coordonnees;
+    }
+
     public Long getId() {
         return id;
     }

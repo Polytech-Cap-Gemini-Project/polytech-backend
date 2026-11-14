@@ -4,6 +4,7 @@ import com.polytech.polytech.dto.UtilisateurDTO;
 import com.polytech.polytech.entity.Utilisateur;
 
 public class UtilisateurMapper {
+
     public static UtilisateurDTO mapToDTO(Utilisateur u) {
         return new UtilisateurDTO(u.getId(), u.getNom(), u.getPrenom(), u.getEmail());
     }

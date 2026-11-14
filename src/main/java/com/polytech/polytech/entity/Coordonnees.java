@@ -14,6 +14,11 @@ public class Coordonnees {
 
     public Coordonnees() {}
 
+    public Coordonnees(Long id, String geolocalisation) {
+        this.id = id;
+        this.geolocalisation = geolocalisation;
+    }
+
     public Long getId() {
         return id;
     }

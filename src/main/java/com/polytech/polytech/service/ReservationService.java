@@ -1,5 +1,7 @@
 package com.polytech.polytech.service;
 
+import com.polytech.polytech.Mapper.ReservationMapper;
+import com.polytech.polytech.dto.ReservationDTO;
 import com.polytech.polytech.entity.Reservation;
 import com.polytech.polytech.entity.Terrain;
 import com.polytech.polytech.entity.Utilisateur;
@@ -26,27 +28,38 @@ public class ReservationService {
         this.terrainService = terrainService;
     }
 
-    public List<Reservation> getAll() {
-        return reservationRepository.findAll();
+    public List<ReservationDTO> getAll() {
+        return reservationRepository.findAll()
+                .stream()
+                .map(ReservationMapper::mapToDTO)
+                .toList();
     }
 
-    public Reservation getById(Long id) {
-        return reservationRepository.findById(id)
+    public ReservationDTO getById(Long id) {
+        Reservation reservation = reservationRepository.findById(id)
                 .orElseThrow(() -> new NotFoundException("Réservation introuvable avec l'id : " + id));
+        return ReservationMapper.mapToDTO(reservation);
     }
 
-    public List<Reservation> getByUtilisateurId(Long utilisateurId) {
+    public List<ReservationDTO> getByUtilisateurId(Long utilisateurId) {
         utilisateurService.getById(utilisateurId); // Vérifie que l'utilisateur existe
-        return reservationRepository.findByUtilisateurId(utilisateurId);
+        return reservationRepository.findByUtilisateurId(utilisateurId)
+                .stream()
+                .map(ReservationMapper::mapToDTO)
+                .toList();
     }
 
-    public List<Reservation> getByTerrainId(Long terrainId) {
+    public List<ReservationDTO> getByTerrainId(Long terrainId) {
         terrainService.getById(terrainId); // Vérifie que le terrain existe
-        return reservationRepository.findByTerrainId(terrainId);
+        return reservationRepository.findByTerrainId(terrainId)
+                .stream()
+                .map(ReservationMapper::mapToDTO)
+                .toList();
     }
 
     @Transactional
-    public Reservation reserverTerrain(Long utilisateurId, Long terrainId) {
+    public ReservationDTO reserverTerrain(Long utilisateurId, Long terrainId) {
+        // Note : assure-toi que utilisateurService.getById et terrainService.getById renvoient bien les Entités (ou garde une méthode interne qui renvoie l'entité)
         Utilisateur utilisateur = utilisateurService.getById(utilisateurId);
         Terrain terrain = terrainService.getById(terrainId);
 
@@ -63,7 +76,8 @@ public class ReservationService {
         reservation.setUtilisateur(utilisateur);
         reservation.setTerrain(terrain);
 
-        return reservationRepository.save(reservation);
+        Reservation saved = reservationRepository.save(reservation);
+        return ReservationMapper.mapToDTO(saved);
     }
 
     @Transactional

@@ -21,6 +21,12 @@ public class Reservation {
 
     public Reservation() {}
 
+    public Reservation(Long id, Long aLong, Long aLong1) {
+        this.id = id;
+        this.terrain = getTerrain();
+        this.utilisateur = getUtilisateur();
+    }
+
     // Getters & Setters
 
     public Long getId() {
