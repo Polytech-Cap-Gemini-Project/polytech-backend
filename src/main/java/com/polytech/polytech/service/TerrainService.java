@@ -33,13 +33,15 @@ public class TerrainService {
     }
 
     @Transactional
-    public Terrain create(Terrain terrain) {
-        if (terrain.getCoordonnees() == null) {
+    public TerrainDTO create(TerrainDTO terrainDTO) {
+        if (terrainDTO == null || terrainDTO.coordonnees() == null) {
             throw new BadRequestException("Les coordonnées sont obligatoires pour créer un terrain.");
         }
+        Terrain terrain = TerrainMapper.mapToEntity(terrainDTO);
         terrain.setId(null);
         terrain.getCoordonnees().setId(null);
-        return terrainRepository.save(terrain);
+        Terrain saved = terrainRepository.save(terrain);
+        return TerrainMapper.mapToDTO(saved);
     }
 
     @Transactional
