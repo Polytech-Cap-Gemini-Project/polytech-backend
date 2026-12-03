@@ -1,9 +1,11 @@
 package com.polytech.polytech.service;
 
 import com.polytech.polytech.dto.TerrainDTO;
+import com.polytech.polytech.entity.Coordonnees;
 import com.polytech.polytech.entity.Terrain;
 import com.polytech.polytech.exception.BadRequestException;
 import com.polytech.polytech.exception.NotFoundException;
+import com.polytech.polytech.mapper.CoordonneesMapper;
 import com.polytech.polytech.mapper.TerrainMapper;
 import com.polytech.polytech.repository.TerrainRepository;
 import org.springframework.stereotype.Service;
@@ -45,23 +47,22 @@ public class TerrainService {
     }
 
     @Transactional
-    public Terrain update(Long id, Terrain terrainDetails) {
-        Terrain existing = getById(id);
-        existing.setNom(terrainDetails.getNom());
-        existing.setCapacite(terrainDetails.getCapacite());
+    public TerrainDTO update(Long id, TerrainDTO terrainDetails) {
+        Terrain existing = getEntityById(id);
+        existing.setNom(terrainDetails.nom());
+        existing.setCapacite(terrainDetails.capacite());
 
-        if (terrainDetails.getCoordonnees() != null) {
+        if (terrainDetails.coordonnees() != null) {
             if (existing.getCoordonnees() != null) {
-                existing.getCoordonnees().setGeolocalisation(
-                        terrainDetails.getCoordonnees().getGeolocalisation()
-                );
+                existing.getCoordonnees().setGeolocalisation(terrainDetails.coordonnees().geolocalisation());
             } else {
-                terrainDetails.getCoordonnees().setId(null);
-                existing.setCoordonnees(terrainDetails.getCoordonnees());
+                Coordonnees newCoords = CoordonneesMapper.mapToEntity(terrainDetails.coordonnees());
+                newCoords.setId(null);
+                existing.setCoordonnees(newCoords);
             }
         }
-
-        return terrainRepository.save(existing);
+        Terrain updated = terrainRepository.save(existing);
+        return TerrainMapper.mapToDTO(updated);
     }
 
     @Transactional
