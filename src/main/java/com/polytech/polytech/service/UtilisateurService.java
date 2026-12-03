@@ -1,8 +1,10 @@
 package com.polytech.polytech.service;
 
+import com.polytech.polytech.dto.UtilisateurDTO;
 import com.polytech.polytech.entity.Utilisateur;
 import com.polytech.polytech.exception.BadRequestException;
 import com.polytech.polytech.exception.NotFoundException;
+import com.polytech.polytech.mapper.UtilisateurMapper;
 import com.polytech.polytech.repository.UtilisateurRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -18,8 +20,8 @@ public class UtilisateurService {
         this.utilisateurRepository = utilisateurRepository;
     }
 
-    public List<Utilisateur> getAll() {
-        return utilisateurRepository.findAll();
+    public List<UtilisateurDTO> getAll() {
+        return utilisateurRepository.findAll().stream().map(UtilisateurMapper::mapToDTO).toList();
     }
 
     public Utilisateur getById(Long id) {
