@@ -24,9 +24,12 @@ public class UtilisateurService {
         return utilisateurRepository.findAll().stream().map(UtilisateurMapper::mapToDTO).toList();
     }
 
-    public Utilisateur getById(Long id) {
-        return utilisateurRepository.findById(id)
-                .orElseThrow(() -> new NotFoundException("Utilisateur introuvable avec l'id : " + id));
+    public Utilisateur getEntityById(Long id) {
+        return utilisateurRepository.findById(id).orElseThrow(() -> new NotFoundException("Utilisateur introuvable avec l'id : " + id));
+    }
+
+    public UtilisateurDTO getById(Long id) {
+        return UtilisateurMapper.mapToDTO(getEntityById(id));
     }
 
     @Transactional
