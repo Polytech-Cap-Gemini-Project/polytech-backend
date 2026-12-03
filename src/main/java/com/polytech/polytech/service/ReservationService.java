@@ -49,7 +49,7 @@ public class ReservationService {
     @Transactional
     public ReservationDTO reserverTerrain(Long utilisateurId, Long terrainId) {
         Utilisateur utilisateur = utilisateurService.getById(utilisateurId);
-        Terrain terrain = terrainService.getById(terrainId);
+        Terrain terrain = terrainService.getEntityById(terrainId);
 
         if (reservationRepository.existsByUtilisateurIdAndTerrainId(utilisateurId, terrainId)) {
             throw new BadRequestException("L'utilisateur a déjà réservé ce terrain.");
