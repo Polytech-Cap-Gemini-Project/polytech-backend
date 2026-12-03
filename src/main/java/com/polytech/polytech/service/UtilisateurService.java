@@ -33,12 +33,17 @@ public class UtilisateurService {
     }
 
     @Transactional
-    public Utilisateur create(Utilisateur utilisateur) {
-        if (utilisateurRepository.existsByEmail(utilisateur.getEmail())) {
+    public UtilisateurDTO create(UtilisateurDTO utilisateurDTO) {
+        if (utilisateurDTO == null || utilisateurDTO.email() == null || utilisateurDTO.email().isBlank()) {
+            throw new BadRequestException("L'email est obligatoire.");
+        }
+        if (utilisateurRepository.existsByEmail(utilisateurDTO.email())) {
             throw new BadRequestException("Cet email est déjà utilisé.");
         }
+        Utilisateur utilisateur = UtilisateurMapper.mapToEntity(utilisateurDTO);
         utilisateur.setId(null);
-        return utilisateurRepository.save(utilisateur);
+        Utilisateur saved = utilisateurRepository.save(utilisateur);
+        return UtilisateurMapper.mapToDTO(saved);
     }
 
     @Transactional
