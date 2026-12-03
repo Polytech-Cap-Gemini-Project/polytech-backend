@@ -48,7 +48,7 @@ public class ReservationService {
 
     @Transactional
     public ReservationDTO reserverTerrain(Long utilisateurId, Long terrainId) {
-        Utilisateur utilisateur = utilisateurService.getById(utilisateurId);
+        Utilisateur utilisateur = utilisateurService.getEntityById(utilisateurId);
         Terrain terrain = terrainService.getEntityById(terrainId);
 
         if (reservationRepository.existsByUtilisateurIdAndTerrainId(utilisateurId, terrainId)) {
