@@ -1,8 +1,10 @@
 package com.polytech.polytech.service;
 
+import com.polytech.polytech.dto.TerrainDTO;
 import com.polytech.polytech.entity.Terrain;
 import com.polytech.polytech.exception.BadRequestException;
 import com.polytech.polytech.exception.NotFoundException;
+import com.polytech.polytech.mapper.TerrainMapper;
 import com.polytech.polytech.repository.TerrainRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -18,13 +20,12 @@ public class TerrainService {
         this.terrainRepository = terrainRepository;
     }
 
-    public List<Terrain> getAll() {
-        return terrainRepository.findAll();
+    public List<TerrainDTO> getAll() {
+        return terrainRepository.findAll().stream().map(TerrainMapper::mapToDTO).toList();
     }
 
     public Terrain getById(Long id) {
-        return terrainRepository.findById(id)
-                .orElseThrow(() -> new NotFoundException("Terrain introuvable avec l'id : " + id));
+        return terrainRepository.findById(id).orElseThrow(() -> new NotFoundException("Terrain introuvable avec l'id : " + id));
     }
 
     @Transactional
