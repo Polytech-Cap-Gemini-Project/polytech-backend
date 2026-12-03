@@ -20,19 +20,14 @@ public class ReservationService {
     private final UtilisateurService utilisateurService;
     private final TerrainService terrainService;
 
-    public ReservationService(ReservationRepository reservationRepository,
-                              UtilisateurService utilisateurService,
-                              TerrainService terrainService) {
+    public ReservationService(ReservationRepository reservationRepository, UtilisateurService utilisateurService, TerrainService terrainService) {
         this.reservationRepository = reservationRepository;
         this.utilisateurService = utilisateurService;
         this.terrainService = terrainService;
     }
 
     public List<ReservationDTO> getAll() {
-        return reservationRepository.findAll()
-                .stream()
-                .map(ReservationMapper::mapToDTO)
-                .toList();
+        return reservationRepository.findAll().stream().map(ReservationMapper::mapToDTO).toList();
     }
 
     public ReservationDTO getById(Long id) {
@@ -43,23 +38,16 @@ public class ReservationService {
 
     public List<ReservationDTO> getByUtilisateurId(Long utilisateurId) {
         utilisateurService.getById(utilisateurId); // Vérifie que l'utilisateur existe
-        return reservationRepository.findByUtilisateurId(utilisateurId)
-                .stream()
-                .map(ReservationMapper::mapToDTO)
-                .toList();
+        return reservationRepository.findByUtilisateurId(utilisateurId).stream().map(ReservationMapper::mapToDTO).toList();
     }
 
     public List<ReservationDTO> getByTerrainId(Long terrainId) {
         terrainService.getById(terrainId); // Vérifie que le terrain existe
-        return reservationRepository.findByTerrainId(terrainId)
-                .stream()
-                .map(ReservationMapper::mapToDTO)
-                .toList();
+        return reservationRepository.findByTerrainId(terrainId).stream().map(ReservationMapper::mapToDTO).toList();
     }
 
     @Transactional
     public ReservationDTO reserverTerrain(Long utilisateurId, Long terrainId) {
-        // Note : assure-toi que utilisateurService.getById et terrainService.getById renvoient bien les Entités (ou garde une méthode interne qui renvoie l'entité)
         Utilisateur utilisateur = utilisateurService.getById(utilisateurId);
         Terrain terrain = terrainService.getById(terrainId);
 
@@ -82,9 +70,8 @@ public class ReservationService {
 
     @Transactional
     public void annulerReservation(Long utilisateurId, Long terrainId) {
-        Reservation reservation = reservationRepository.findByUtilisateurIdAndTerrainId(utilisateurId, terrainId)
-                .orElseThrow(() -> new BadRequestException("Aucune réservation trouvée pour ce terrain et cet utilisateur."));
-
+        Reservation reservation = reservationRepository.findByUtilisateurIdAndTerrainId(utilisateurId, terrainId).orElseThrow(()
+                -> new BadRequestException("Aucune réservation trouvée pour ce terrain et cet utilisateur."));
         reservationRepository.delete(reservation);
     }
 }
