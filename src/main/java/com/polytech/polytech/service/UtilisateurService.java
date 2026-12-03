@@ -47,18 +47,22 @@ public class UtilisateurService {
     }
 
     @Transactional
-    public Utilisateur update(Long id, Utilisateur details) {
-        Utilisateur existing = getById(id);
+    public UtilisateurDTO update(Long id, UtilisateurDTO details) {
+        if (details == null || details.email() == null || details.email().isBlank()) {
+            throw new BadRequestException("L'email est obligatoire.");
+        }
+        Utilisateur existing = getEntityById(id);
 
-        if (!existing.getEmail().equals(details.getEmail())
-                && utilisateurRepository.existsByEmail(details.getEmail())) {
+        if (!existing.getEmail().equals(details.email())
+                && utilisateurRepository.existsByEmail(details.email())) {
             throw new BadRequestException("Cet email est déjà utilisé par un autre compte.");
         }
 
-        existing.setNom(details.getNom());
-        existing.setPrenom(details.getPrenom());
-        existing.setEmail(details.getEmail());
-        return utilisateurRepository.save(existing);
+        existing.setNom(details.nom());
+        existing.setPrenom(details.prenom());
+        existing.setEmail(details.email());
+        Utilisateur updated = utilisateurRepository.save(existing);
+        return UtilisateurMapper.mapToDTO(updated);
     }
 
     @Transactional
