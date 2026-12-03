@@ -24,8 +24,12 @@ public class TerrainService {
         return terrainRepository.findAll().stream().map(TerrainMapper::mapToDTO).toList();
     }
 
-    public Terrain getById(Long id) {
+    Terrain getEntityById(Long id) {
         return terrainRepository.findById(id).orElseThrow(() -> new NotFoundException("Terrain introuvable avec l'id : " + id));
+    }
+
+    public TerrainDTO getById(Long id) {
+        return TerrainMapper.mapToDTO(getEntityById(id));
     }
 
     @Transactional
