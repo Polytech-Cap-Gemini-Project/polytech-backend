@@ -1,6 +1,6 @@
 package com.polytech.polytech.service;
 
-import com.polytech.polytech.Mapper.ReservationMapper;
+import com.polytech.polytech.mapper.ReservationMapper;
 import com.polytech.polytech.dto.ReservationDTO;
 import com.polytech.polytech.entity.Reservation;
 import com.polytech.polytech.entity.Terrain;

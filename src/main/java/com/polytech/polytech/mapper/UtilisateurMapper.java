@@ -1,4 +1,4 @@
-package com.polytech.polytech.Mapper;
+package com.polytech.polytech.mapper;
 
 import com.polytech.polytech.dto.UtilisateurDTO;
 import com.polytech.polytech.entity.Utilisateur;
@@ -6,6 +6,7 @@ import com.polytech.polytech.entity.Utilisateur;
 public class UtilisateurMapper {
 
     public static UtilisateurDTO mapToDTO(Utilisateur u) {
+        if (u==null ||  u.getId()==null ||  u.getNom()==null ||  u.getPrenom()==null ||  u.getEmail()==null) {return null;}
         return new UtilisateurDTO(u.getId(), u.getNom(), u.getPrenom(), u.getEmail());
     }
 

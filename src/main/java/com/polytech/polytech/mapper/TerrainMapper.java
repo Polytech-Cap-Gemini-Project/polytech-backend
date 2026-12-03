@@ -1,4 +1,4 @@
-package com.polytech.polytech.Mapper;
+package com.polytech.polytech.mapper;
 
 import com.polytech.polytech.dto.CoordonneesDTO;
 import com.polytech.polytech.dto.TerrainDTO;
