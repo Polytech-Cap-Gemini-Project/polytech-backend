@@ -1,8 +1,6 @@
 package com.polytech.polytech.entity;
 
 import jakarta.persistence.*;
-import java.time.LocalDateTime;
-
 @Entity
 @Table(name = "reservation")
 public class Reservation {
@@ -21,10 +19,10 @@ public class Reservation {
 
     public Reservation() {}
 
-    public Reservation(Long id, Long aLong, Long aLong1) {
+    public Reservation(Long id, Utilisateur utilisateur, Terrain terrain) {
         this.id = id;
-        this.terrain = getTerrain();
-        this.utilisateur = getUtilisateur();
+        this.terrain = terrain;
+        this.utilisateur = utilisateur;
     }
 
     // Getters & Setters
