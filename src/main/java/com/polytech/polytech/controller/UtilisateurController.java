@@ -3,11 +3,9 @@ package com.polytech.polytech.controller;
 import com.polytech.polytech.dto.UtilisateurDTO;
 import com.polytech.polytech.entity.Utilisateur;
 import com.polytech.polytech.service.UtilisateurService;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
@@ -28,5 +26,19 @@ public class UtilisateurController {
     @GetMapping("/{id}")
     public ResponseEntity<UtilisateurDTO> getUser(@PathVariable Long id) {
         return ResponseEntity.ok(utilisateurService.getById(id));
+    }
+
+    @PostMapping
+    public ResponseEntity<UtilisateurDTO> createUser(@RequestBody UtilisateurDTO utilisateurDTO) {
+        return ResponseEntity.ok(utilisateurService.create(utilisateurDTO));
+    }
+    @PutMapping("/{id}")
+    public ResponseEntity<UtilisateurDTO> updateUser(@PathVariable Long id, @RequestBody UtilisateurDTO utilisateurDTO) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(utilisateurService.update(id, utilisateurDTO));
+    }
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deleteUser(@PathVariable Long id) {
+        utilisateurService.delete(id);
+        return ResponseEntity.noContent().build(); //Permet de renvoyer HTTP : 204 No Content
     }
 }
