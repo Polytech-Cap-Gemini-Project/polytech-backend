@@ -48,8 +48,13 @@ public class ReservationService {
 
     @Transactional
     public ReservationDTO reserverTerrain(Long utilisateurId, Long terrainId) {
+        if (utilisateurId == null || terrainId == null) {
+            throw new BadRequestException("L'utilisateur et le terrain sont obligatoires.");
+        }
+
         Utilisateur utilisateur = utilisateurService.getEntityById(utilisateurId);
         Terrain terrain = terrainService.getEntityById(terrainId);
+
 
         if (reservationRepository.existsByUtilisateurIdAndTerrainId(utilisateurId, terrainId)) {
             throw new BadRequestException("L'utilisateur a déjà réservé ce terrain.");
