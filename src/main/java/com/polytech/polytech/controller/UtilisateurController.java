@@ -1,7 +1,6 @@
 package com.polytech.polytech.controller;
 
 import com.polytech.polytech.dto.UtilisateurDTO;
-import com.polytech.polytech.entity.Utilisateur;
 import com.polytech.polytech.service.UtilisateurService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -30,11 +29,11 @@ public class UtilisateurController {
 
     @PostMapping
     public ResponseEntity<UtilisateurDTO> createUser(@RequestBody UtilisateurDTO utilisateurDTO) {
-        return ResponseEntity.ok(utilisateurService.create(utilisateurDTO));
+        return ResponseEntity.status(HttpStatus.CREATED).body(utilisateurService.create(utilisateurDTO)); //PErmet de renvoyer HTTP : 201 Created
     }
     @PutMapping("/{id}")
     public ResponseEntity<UtilisateurDTO> updateUser(@PathVariable Long id, @RequestBody UtilisateurDTO utilisateurDTO) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(utilisateurService.update(id, utilisateurDTO));
+        return ResponseEntity.ok(utilisateurService.update(id, utilisateurDTO));
     }
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteUser(@PathVariable Long id) {
