@@ -69,9 +69,43 @@ public class ReservationService {
     }
 
     @Transactional
-    public void annulerReservation(Long utilisateurId, Long terrainId) {
-        Reservation reservation = reservationRepository.findByUtilisateurIdAndTerrainId(utilisateurId, terrainId).orElseThrow(()
-                -> new BadRequestException("Aucune réservation trouvée pour ce terrain et cet utilisateur."));
-        reservationRepository.delete(reservation);
+    public ReservationDTO update(Long id, ReservationDTO dto) {
+        if (dto == null || dto.utilisateurId() == null || dto.terrainId() == null) {
+            throw new BadRequestException("L'utilisateur et le terrain sont obligatoires.");
+        }
+
+        Reservation existing = reservationRepository.findById(id)
+                .orElseThrow(() -> new NotFoundException("Réservation introuvable avec l'id : " + id));
+
+        Utilisateur utilisateur = utilisateurService.getEntityById(dto.utilisateurId());
+        Terrain terrain = terrainService.getEntityById(dto.terrainId());
+
+        // Vérifier doublon uniquement si le couple (utilisateur, terrain) a changé
+        boolean coupleModifie = !existing.getUtilisateur().getId().equals(dto.utilisateurId())
+                || !existing.getTerrain().getId().equals(dto.terrainId());
+
+        if (coupleModifie && reservationRepository.existsByUtilisateurIdAndTerrainId(dto.utilisateurId(), dto.terrainId())) {
+            throw new BadRequestException("L'utilisateur a déjà réservé ce terrain.");
+        }
+
+        // Vérifier capacité uniquement si on change de terrain
+        if (!existing.getTerrain().getId().equals(dto.terrainId())) {
+            long nbReservations = reservationRepository.countByTerrainId(dto.terrainId());
+            if (terrain.getCapacite() != null && nbReservations >= terrain.getCapacite()) {
+                throw new BadRequestException("Ce terrain a atteint sa capacité maximale.");
+            }
+        }
+
+        existing.setUtilisateur(utilisateur);
+        existing.setTerrain(terrain);
+        return ReservationMapper.mapToDTO(reservationRepository.save(existing));
+    }
+
+    @Transactional
+    public void deleteById(Long id) {
+        if (!reservationRepository.existsById(id)) {
+            throw new NotFoundException("Réservation introuvable avec l'id : " + id);
+        }
+        reservationRepository.deleteById(id);
     }
 }
