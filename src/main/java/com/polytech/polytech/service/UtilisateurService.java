@@ -40,6 +40,13 @@ public class UtilisateurService {
         if (utilisateurRepository.existsByEmail(utilisateurDTO.email())) {
             throw new BadRequestException("Cet email est déjà utilisé.");
         }
+        if (utilisateurDTO.username() == null || utilisateurDTO.username().isBlank() ||
+                utilisateurDTO.password() == null || utilisateurDTO.password().isBlank()) {
+            throw new BadRequestException("Le username et le mot de passe sont obligatoires.");
+        }
+        if (utilisateurRepository.existsByUsername(utilisateurDTO.username())) {
+            throw new BadRequestException("Ce username est déjà utilisé.");
+        }
         Utilisateur utilisateur = UtilisateurMapper.mapToEntity(utilisateurDTO);
         utilisateur.setId(null);
         Utilisateur saved = utilisateurRepository.save(utilisateur);
@@ -57,6 +64,15 @@ public class UtilisateurService {
                 && utilisateurRepository.existsByEmail(details.email())) {
             throw new BadRequestException("Cet email est déjà utilisé par un autre compte.");
         }
+        if (details.username() != null && !details.username().isBlank()) {
+            if (!existing.getUsername().equals(details.username()) && utilisateurRepository.existsByUsername(details.username())) {
+                throw new BadRequestException("Ce username est déjà utilisé par un autre compte.");
+            }
+            existing.setUsername(details.username());
+        }
+        if (details.password() != null && !details.password().isBlank()) {
+            existing.setPassword(details.password());
+        }
 
         existing.setNom(details.nom());
         existing.setPrenom(details.prenom());
@@ -71,5 +87,17 @@ public class UtilisateurService {
             throw new NotFoundException("Utilisateur introuvable avec l'id : " + id);
         }
         utilisateurRepository.deleteById(id);
+    }
+
+    public UtilisateurDTO login(String username, String password) {
+        if (username == null || username.isBlank() || password == null || password.isBlank()) {
+            throw new BadRequestException("Identifiants manquants.");
+        }
+        Utilisateur user = utilisateurRepository.findByUsername(username)
+                .orElseThrow(() -> new BadRequestException("Identifiants incorrects."));
+        if (!user.getPassword().equals(password)) {
+            throw new BadRequestException("Identifiants incorrects.");
+        }
+        return UtilisateurMapper.mapToDTO(user);
     }
 }

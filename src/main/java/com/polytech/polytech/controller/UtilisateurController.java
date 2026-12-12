@@ -7,6 +7,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/utilisateurs")
@@ -31,6 +32,14 @@ public class UtilisateurController {
     public ResponseEntity<UtilisateurDTO> createUser(@RequestBody UtilisateurDTO utilisateurDTO) {
         return ResponseEntity.status(HttpStatus.CREATED).body(utilisateurService.create(utilisateurDTO)); //PErmet de renvoyer HTTP : 201 Created
     }
+
+    @PostMapping("/login")
+    public ResponseEntity<UtilisateurDTO> login(@RequestBody Map<String, String> credentials) {
+        String username = credentials.get("username");
+        String password = credentials.get("password");
+        return ResponseEntity.ok(utilisateurService.login(username, password));
+    }
+
     @PutMapping("/{id}")
     public ResponseEntity<UtilisateurDTO> updateUser(@PathVariable Long id, @RequestBody UtilisateurDTO utilisateurDTO) {
         return ResponseEntity.ok(utilisateurService.update(id, utilisateurDTO));

@@ -4,5 +4,7 @@ public record UtilisateurDTO(
         Long id,
         String nom,
         String prenom,
-        String email
+        String email,
+        String username,
+        String password
 ) {}

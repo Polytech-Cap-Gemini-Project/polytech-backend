@@ -17,6 +17,12 @@ public class Utilisateur {
     @Column(unique = true, nullable = false)
     private String email;
 
+    @Column(unique = true, nullable = false)
+    private String username;
+
+    @Column(nullable = false)
+    private String password;
+
     @OneToMany(mappedBy = "utilisateur", cascade = CascadeType.ALL)
     private List<Reservation> reservations;
 
@@ -28,6 +34,16 @@ public class Utilisateur {
         this.nom = nom;
         this.prenom = prenom;
         this.email = email;
+    }
+
+    public Utilisateur(Long id, String nom, String prenom, String email, String username, String password) {
+        this.id = id;
+        this.nom = nom;
+        this.prenom = prenom;
+        this.email = email;
+        this.username = username;
+        this.password = password;
+
     }
 
     public Long getId() {
@@ -68,5 +84,21 @@ public class Utilisateur {
 
     public void setReservations(List<Reservation> reservations) {
         this.reservations = reservations;
+    }
+
+    public String getUsername() {
+        return username;
+    }
+
+    public void setUsername(String username) {
+        this.username = username;
+    }
+
+    public String getPassword() {
+        return password;
+    }
+
+    public void setPassword(String password) {
+        this.password = password;
     }
 }
