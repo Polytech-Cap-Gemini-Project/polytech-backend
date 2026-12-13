@@ -5,6 +5,7 @@ import com.polytech.polytech.service.UtilisateurService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import com.polytech.polytech.security.JwtService;
 
 import java.util.List;
 import java.util.Map;
@@ -13,9 +14,11 @@ import java.util.Map;
 @RequestMapping("/utilisateurs")
 public class UtilisateurController {
     private final UtilisateurService utilisateurService;
+    private final JwtService jwtService;
 
-    public UtilisateurController(UtilisateurService utilisateurService) {
+    public UtilisateurController(UtilisateurService utilisateurService, JwtService jwtService) {
         this.utilisateurService = utilisateurService;
+        this.jwtService = jwtService;
     }
 
     @GetMapping
@@ -34,10 +37,15 @@ public class UtilisateurController {
     }
 
     @PostMapping("/login")
-    public ResponseEntity<UtilisateurDTO> login(@RequestBody Map<String, String> credentials) {
+    public ResponseEntity<Map<String, Object>> login(@RequestBody Map<String, String> credentials) {
         String username = credentials.get("username");
         String password = credentials.get("password");
-        return ResponseEntity.ok(utilisateurService.login(username, password));
+        UtilisateurDTO user = utilisateurService.login(username, password);
+        String token = jwtService.generateToken(user);
+        return ResponseEntity.ok(Map.of(
+                "token", token,
+                "user", user
+        ));
     }
 
     @PutMapping("/{id}")

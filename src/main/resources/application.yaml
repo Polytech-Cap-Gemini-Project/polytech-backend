@@ -14,3 +14,8 @@ spring:
 server:
   error:
     include-message: always
+
+
+jwt:
+  secret: "secret-long-de-32-carac-h9z2p6ls"
+  expiration-ms: 86400000
