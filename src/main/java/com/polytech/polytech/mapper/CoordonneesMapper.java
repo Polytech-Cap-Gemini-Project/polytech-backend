@@ -6,11 +6,11 @@ import com.polytech.polytech.entity.Coordonnees;
 public class CoordonneesMapper {
 
     public static CoordonneesDTO mapToDTO(Coordonnees c) {
-        if (c==null ||  c.getId()==null ||  c.getGeolocalisation()==null) {return null;}
-        return new CoordonneesDTO(c.getId(), c.getGeolocalisation());
+        if (c==null ||  c.getId()==null ||  c.getLatitude() == null || c.getLongitude() == null) {return null;}
+        return new CoordonneesDTO(c.getId(), c.getLatitude(), c.getLongitude());
     }
 
     public static Coordonnees mapToEntity(CoordonneesDTO dto) {
-        return new Coordonnees(dto.id(), dto.geolocalisation());
+        return new Coordonnees(dto.id(), dto.latitude(), dto.longitude(), null);
     }
 }

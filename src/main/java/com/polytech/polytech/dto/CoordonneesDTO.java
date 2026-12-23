@@ -2,5 +2,6 @@ package com.polytech.polytech.dto;
 
 public record CoordonneesDTO(
         Long id,
-        String geolocalisation
+        String latitude,
+        String longitude
 ) {}

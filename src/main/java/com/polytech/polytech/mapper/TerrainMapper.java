@@ -15,7 +15,7 @@ public class TerrainMapper {
             coordonnees = null;
         }
 
-        return new TerrainDTO(t.getId(), t.getCapacite(), t.getNom(), coordonnees);
+        return new TerrainDTO(t.getId(), t.getNom(), t.getQuantite(), t.getDescription(), coordonnees);
     }
 
     public static Terrain mapToEntity(TerrainDTO dto) {
@@ -25,6 +25,11 @@ public class TerrainMapper {
         } else {
             coordonnees = null;
         }
-        return new Terrain(dto.id(), dto.capacite(), dto.nom(), coordonnees);
+
+        Terrain terrain = new Terrain(dto.id(), dto.nom(), dto.quantite(), dto.description(), null);
+        if (coordonnees != null) {
+            terrain.setCoordonnees(coordonnees);
+        }
+        return terrain;
     }
 }

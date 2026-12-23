@@ -2,7 +2,8 @@ package com.polytech.polytech.dto;
 
 public record TerrainDTO(
         Long id,
-        Long capacite,
         String nom,
+        Integer quantite,
+        String description,
         CoordonneesDTO coordonnees
 ) {}
