@@ -11,11 +11,16 @@ public class Terrain {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    private Long capacite;
+    @Column(nullable = false, length = 100)
     private String nom;
 
-    @OneToOne(cascade = CascadeType.ALL)
-    @JoinColumn(name = "coordonnees_id", nullable = false)
+    @Column(nullable = false)
+    private Integer quantite;
+
+    @Column(length = 200)
+    private String description;
+
+    @OneToOne(mappedBy = "terrain", cascade = CascadeType.ALL)
     private Coordonnees coordonnees;
 
     @OneToMany(mappedBy = "terrain", cascade = CascadeType.ALL)
@@ -23,50 +28,39 @@ public class Terrain {
 
     public Terrain() {}
 
-    public Terrain(Long id, Long capacite, String nom, Coordonnees coordonnees) {
+    public Terrain(Long id, String nom, Integer quantite, String description, Coordonnees coordonnees) {
         this.id = id;
-        this.capacite = capacite;
         this.nom = nom;
+        this.quantite = quantite;
+        this.description = description;
         this.coordonnees = coordonnees;
     }
 
-    public Long getId() {
-        return id;
-    }
+    public Long getId() { return id; }
 
-    public void setId(Long id) {
-        this.id = id;
-    }
+    public void setId(Long id) { this.id = id; }
 
-    public Long getCapacite() {
-        return capacite;
-    }
+    public String getNom() { return nom; }
 
-    public void setCapacite(Long capacite) {
-        this.capacite = capacite;
-    }
+    public void setNom(String nom) { this.nom = nom; }
 
-    public String getNom() {
-        return nom;
-    }
+    public Integer getQuantite() { return quantite; }
 
-    public void setNom(String nom) {
-        this.nom = nom;
-    }
+    public void setQuantite(Integer quantite) { this.quantite = quantite; }
 
-    public Coordonnees getCoordonnees() {
-        return coordonnees;
-    }
+    public String getDescription() { return description; }
+
+    public void setDescription(String description) { this.description = description; }
+
+    public Coordonnees getCoordonnees() { return coordonnees; }
 
     public void setCoordonnees(Coordonnees coordonnees) {
         this.coordonnees = coordonnees;
+        if (coordonnees != null) {
+            coordonnees.setTerrain(this);
+        }
     }
 
-    public List<Reservation> getReservations() {
-        return reservations;
-    }
-
-    public void setReservations(List<Reservation> reservations) {
-        this.reservations = reservations;
-    }
+    public List<Reservation> getReservations() { return reservations; }
+    public void setReservations(List<Reservation> reservations) { this.reservations = reservations; }
 }

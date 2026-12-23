@@ -11,16 +11,19 @@ public class Utilisateur {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Column(nullable = false, length = 100)
     private String nom;
+
+    @Column(nullable = false, length = 100)
     private String prenom;
 
-    @Column(unique = true, nullable = false)
+    @Column(name = "mail", unique = true, nullable = false, length = 100)
     private String email;
 
-    @Column(unique = true, nullable = false)
+    @Column(unique = true, nullable = false, length = 100)
     private String username;
 
-    @Column(nullable = false)
+    @Column(nullable = false, length = 100)
     private String password;
 
     @OneToMany(mappedBy = "utilisateur", cascade = CascadeType.ALL)
