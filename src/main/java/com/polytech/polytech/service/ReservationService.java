@@ -47,27 +47,30 @@ public class ReservationService {
     }
 
     @Transactional
-    public ReservationDTO reserverTerrain(Long utilisateurId, Long terrainId) {
-        if (utilisateurId == null || terrainId == null) {
-            throw new BadRequestException("L'utilisateur et le terrain sont obligatoires.");
+    public ReservationDTO reserverTerrain(ReservationDTO dto) {
+        if (dto == null || dto.utilisateurId() == null || dto.terrainId() == null || dto.reservation() == null || dto.dateDebut() == null || dto.dateFin() == null) {
+            throw new BadRequestException("Tous les champs de réservation sont obligatoires.");
         }
 
-        Utilisateur utilisateur = utilisateurService.getEntityById(utilisateurId);
-        Terrain terrain = terrainService.getEntityById(terrainId);
+        Utilisateur utilisateur = utilisateurService.getEntityById(dto.utilisateurId());
+        Terrain terrain = terrainService.getEntityById(dto.terrainId());
 
 
-        if (reservationRepository.existsByUtilisateurIdAndTerrainId(utilisateurId, terrainId)) {
+        if (reservationRepository.existsByUtilisateurIdAndTerrainId(dto.utilisateurId(), dto.terrainId())) {
             throw new BadRequestException("L'utilisateur a déjà réservé ce terrain.");
         }
 
-        long nbReservations = reservationRepository.countByTerrainId(terrainId);
-        if (terrain.getCapacite() != null && nbReservations >= terrain.getCapacite()) {
+        long nbReservations = reservationRepository.countByTerrainId(dto.terrainId());
+        if (terrain.getQuantite() != null && nbReservations >= terrain.getQuantite()) {
             throw new BadRequestException("Ce terrain a atteint sa capacité maximale.");
         }
 
         Reservation reservation = new Reservation();
         reservation.setUtilisateur(utilisateur);
         reservation.setTerrain(terrain);
+        reservation.setReservation(dto.reservation());
+        reservation.setDateDebut(dto.dateDebut());
+        reservation.setDateFin(dto.dateFin());
 
         Reservation saved = reservationRepository.save(reservation);
         return ReservationMapper.mapToDTO(saved);
@@ -96,13 +99,16 @@ public class ReservationService {
         // Vérifier capacité uniquement si on change de terrain
         if (!existing.getTerrain().getId().equals(dto.terrainId())) {
             long nbReservations = reservationRepository.countByTerrainId(dto.terrainId());
-            if (terrain.getCapacite() != null && nbReservations >= terrain.getCapacite()) {
+            if (terrain.getQuantite() != null && nbReservations >= terrain.getQuantite()) {
                 throw new BadRequestException("Ce terrain a atteint sa capacité maximale.");
             }
         }
 
         existing.setUtilisateur(utilisateur);
         existing.setTerrain(terrain);
+        existing.setReservation(dto.reservation());
+        existing.setDateDebut(dto.dateDebut());
+        existing.setDateFin(dto.dateFin());
         return ReservationMapper.mapToDTO(reservationRepository.save(existing));
     }
 

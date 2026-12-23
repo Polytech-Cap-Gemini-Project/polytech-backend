@@ -50,11 +50,12 @@ public class TerrainService {
     public TerrainDTO update(Long id, TerrainDTO terrainDetails) {
         Terrain existing = getEntityById(id);
         existing.setNom(terrainDetails.nom());
-        existing.setCapacite(terrainDetails.capacite());
+        existing.setQuantite(terrainDetails.quantite());
 
         if (terrainDetails.coordonnees() != null) {
             if (existing.getCoordonnees() != null) {
-                existing.getCoordonnees().setGeolocalisation(terrainDetails.coordonnees().geolocalisation());
+                existing.getCoordonnees().setLatitude(terrainDetails.coordonnees().latitude());
+                existing.getCoordonnees().setLongitude(terrainDetails.coordonnees().longitude());
             } else {
                 Coordonnees newCoords = CoordonneesMapper.mapToEntity(terrainDetails.coordonnees());
                 newCoords.setId(null);
