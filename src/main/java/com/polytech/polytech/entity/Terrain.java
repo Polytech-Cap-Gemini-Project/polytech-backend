@@ -33,7 +33,7 @@ public class Terrain {
         this.nom = nom;
         this.quantite = quantite;
         this.description = description;
-        this.coordonnees = coordonnees;
+        setCoordonnees(coordonnees);
     }
 
     public Long getId() { return id; }
