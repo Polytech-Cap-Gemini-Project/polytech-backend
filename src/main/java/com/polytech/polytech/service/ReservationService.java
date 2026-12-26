@@ -78,8 +78,8 @@ public class ReservationService {
 
     @Transactional
     public ReservationDTO update(Long id, ReservationDTO dto) {
-        if (dto == null || dto.utilisateurId() == null || dto.terrainId() == null) {
-            throw new BadRequestException("L'utilisateur et le terrain sont obligatoires.");
+        if (dto == null || dto.utilisateurId() == null || dto.terrainId() == null || dto.reservation() == null || dto.dateDebut() == null || dto.dateFin() == null) {
+            throw new BadRequestException("Il manque des entrées obligatoires.");
         }
 
         Reservation existing = reservationRepository.findById(id)
