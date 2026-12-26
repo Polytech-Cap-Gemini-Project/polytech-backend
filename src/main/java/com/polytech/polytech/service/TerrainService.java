@@ -51,7 +51,7 @@ public class TerrainService {
         Terrain existing = getEntityById(id);
         existing.setNom(terrainDetails.nom());
         existing.setQuantite(terrainDetails.quantite());
-
+        existing.setDescription(terrainDetails.description());
         if (terrainDetails.coordonnees() != null) {
             if (existing.getCoordonnees() != null) {
                 existing.getCoordonnees().setLatitude(terrainDetails.coordonnees().latitude());
