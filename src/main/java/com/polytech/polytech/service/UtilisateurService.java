@@ -6,6 +6,8 @@ import com.polytech.polytech.exception.BadRequestException;
 import com.polytech.polytech.exception.NotFoundException;
 import com.polytech.polytech.mapper.UtilisateurMapper;
 import com.polytech.polytech.repository.UtilisateurRepository;
+import com.polytech.polytech.security.SecurityConfig;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -15,9 +17,11 @@ import java.util.List;
 public class UtilisateurService {
 
     private final UtilisateurRepository utilisateurRepository;
+    private final PasswordEncoder passwordEncoder;
 
-    public UtilisateurService(UtilisateurRepository utilisateurRepository) {
+    public UtilisateurService(UtilisateurRepository utilisateurRepository, PasswordEncoder passwordEncoder) {
         this.utilisateurRepository = utilisateurRepository;
+        this.passwordEncoder = passwordEncoder;
     }
 
     public List<UtilisateurDTO> getAll() {
@@ -49,6 +53,7 @@ public class UtilisateurService {
         }
         Utilisateur utilisateur = UtilisateurMapper.mapToEntity(utilisateurDTO);
         utilisateur.setId(null);
+        utilisateur.setPassword(passwordEncoder.encode(utilisateur.getPassword()));
         Utilisateur saved = utilisateurRepository.save(utilisateur);
         return UtilisateurMapper.mapToDTO(saved);
     }
@@ -71,7 +76,7 @@ public class UtilisateurService {
             existing.setUsername(details.username());
         }
         if (details.password() != null && !details.password().isBlank()) {
-            existing.setPassword(details.password());
+            existing.setPassword(passwordEncoder.encode(details.password()));
         }
 
         existing.setNom(details.nom());
@@ -93,9 +98,8 @@ public class UtilisateurService {
         if (username == null || username.isBlank() || password == null || password.isBlank()) {
             throw new BadRequestException("Identifiants manquants.");
         }
-        Utilisateur user = utilisateurRepository.findByUsername(username)
-                .orElseThrow(() -> new BadRequestException("Identifiants incorrects."));
-        if (!user.getPassword().equals(password)) {
+        Utilisateur user = utilisateurRepository.findByUsername(username).orElseThrow(() -> new BadRequestException("Identifiants incorrects."));
+        if (!passwordEncoder.matches(password, user.getPassword())) {
             throw new BadRequestException("Identifiants incorrects.");
         }
         return UtilisateurMapper.mapToDTO(user);
