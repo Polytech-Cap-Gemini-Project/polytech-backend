@@ -11,6 +11,7 @@ import com.polytech.polytech.repository.ReservationRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
@@ -55,15 +56,7 @@ public class ReservationService {
         Utilisateur utilisateur = utilisateurService.getEntityById(dto.utilisateurId());
         Terrain terrain = terrainService.getEntityById(dto.terrainId());
 
-
-        if (reservationRepository.existsByUtilisateurIdAndTerrainId(dto.utilisateurId(), dto.terrainId())) {
-            throw new BadRequestException("L'utilisateur a déjà réservé ce terrain.");
-        }
-
-        long nbReservations = reservationRepository.countByTerrainId(dto.terrainId());
-        if (terrain.getQuantite() != null && nbReservations >= terrain.getQuantite()) {
-            throw new BadRequestException("Ce terrain a atteint sa capacité maximale.");
-        }
+        validerReservation(dto, terrain, null);
 
         Reservation reservation = new Reservation();
         reservation.setUtilisateur(utilisateur);
@@ -88,27 +81,14 @@ public class ReservationService {
         Utilisateur utilisateur = utilisateurService.getEntityById(dto.utilisateurId());
         Terrain terrain = terrainService.getEntityById(dto.terrainId());
 
-        // Vérifier doublon uniquement si le couple (utilisateur, terrain) a changé
-        boolean coupleModifie = !existing.getUtilisateur().getId().equals(dto.utilisateurId())
-                || !existing.getTerrain().getId().equals(dto.terrainId());
-
-        if (coupleModifie && reservationRepository.existsByUtilisateurIdAndTerrainId(dto.utilisateurId(), dto.terrainId())) {
-            throw new BadRequestException("L'utilisateur a déjà réservé ce terrain.");
-        }
-
-        // Vérifier capacité uniquement si on change de terrain
-        if (!existing.getTerrain().getId().equals(dto.terrainId())) {
-            long nbReservations = reservationRepository.countByTerrainId(dto.terrainId());
-            if (terrain.getQuantite() != null && nbReservations >= terrain.getQuantite()) {
-                throw new BadRequestException("Ce terrain a atteint sa capacité maximale.");
-            }
-        }
+        validerReservation(dto, terrain, id);
 
         existing.setUtilisateur(utilisateur);
         existing.setTerrain(terrain);
         existing.setReservation(dto.reservation());
         existing.setDateDebut(dto.dateDebut());
         existing.setDateFin(dto.dateFin());
+
         return ReservationMapper.mapToDTO(reservationRepository.save(existing));
     }
 
@@ -118,5 +98,47 @@ public class ReservationService {
             throw new NotFoundException("Réservation introuvable avec l'id : " + id);
         }
         reservationRepository.deleteById(id);
+    }
+
+    private void validerReservation(ReservationDTO dto, Terrain terrain, Long excludeId) {
+        if (dto == null || dto.utilisateurId() == null || dto.terrainId() == null
+                || dto.reservation() == null || dto.dateDebut() == null || dto.dateFin() == null) {
+            throw new BadRequestException("Tous les champs de la réservation sont obligatoires.");
+        }
+
+        if (dto.reservation() < 1) {
+            throw new BadRequestException("La quantité réservée doit être au moins de 1.");
+        }
+
+        if (!dto.dateDebut().isBefore(dto.dateFin())) {
+            throw new BadRequestException("La date de début doit être strictement antérieure à la date de fin.");
+        }
+
+        if (dto.dateDebut().isBefore(LocalDateTime.now().minusMinutes(1))) {
+            throw new BadRequestException("Impossible de réserver sur une date passée.");
+        }
+
+        if (terrain.getQuantite() == null || dto.reservation() > terrain.getQuantite()) {
+            throw new BadRequestException(
+                    "Quantité demandée (" + dto.reservation() + ") supérieure au stock du terrain (" + terrain.getQuantite() + ")."
+            );
+        }
+
+        boolean dejaReserveParUser = reservationRepository.existsChevauchementUtilisateur(
+                dto.utilisateurId(), dto.terrainId(), dto.dateDebut(), dto.dateFin(), excludeId
+        );
+        if (dejaReserveParUser) {
+            throw new BadRequestException("Vous avez déjà une réservation sur ce terrain pour ce créneau.");
+        }
+
+        int dejaReserve = reservationRepository.sumQuantiteReserveeSurCreneau(
+                dto.terrainId(), dto.dateDebut(), dto.dateFin(), excludeId
+        );
+        if (dejaReserve + dto.reservation() > terrain.getQuantite()) {
+            int restant = Math.max(0, terrain.getQuantite() - dejaReserve);
+            throw new BadRequestException(
+                    "Plus assez de terrains disponibles sur ce créneau (disponibles : " + restant + ")."
+            );
+        }
     }
 }

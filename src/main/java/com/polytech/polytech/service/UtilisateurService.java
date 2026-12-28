@@ -5,12 +5,13 @@ import com.polytech.polytech.entity.Utilisateur;
 import com.polytech.polytech.exception.BadRequestException;
 import com.polytech.polytech.exception.NotFoundException;
 import com.polytech.polytech.mapper.UtilisateurMapper;
+import com.polytech.polytech.repository.ReservationRepository;
 import com.polytech.polytech.repository.UtilisateurRepository;
-import com.polytech.polytech.security.SecurityConfig;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
@@ -18,10 +19,12 @@ public class UtilisateurService {
 
     private final UtilisateurRepository utilisateurRepository;
     private final PasswordEncoder passwordEncoder;
+    private final ReservationRepository reservationRepository;
 
-    public UtilisateurService(UtilisateurRepository utilisateurRepository, PasswordEncoder passwordEncoder) {
+    public UtilisateurService(UtilisateurRepository utilisateurRepository, PasswordEncoder passwordEncoder, ReservationRepository reservationRepository) {
         this.utilisateurRepository = utilisateurRepository;
         this.passwordEncoder = passwordEncoder;
+        this.reservationRepository = reservationRepository;
     }
 
     public List<UtilisateurDTO> getAll() {
@@ -90,6 +93,9 @@ public class UtilisateurService {
     public void delete(Long id) {
         if (!utilisateurRepository.existsById(id)) {
             throw new NotFoundException("Utilisateur introuvable avec l'id : " + id);
+        }
+        if (reservationRepository.existsByUtilisateurIdAndDateFinAfter(id, LocalDateTime.now())) {
+            throw new BadRequestException("Impossible de supprimer cet utilisateur : il possède des réservations en cours ou futures.");
         }
         utilisateurRepository.deleteById(id);
     }
